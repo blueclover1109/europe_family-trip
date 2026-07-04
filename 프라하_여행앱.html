@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>프라하 여행</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --card:#fff; --ink:#25211c; --sub:#7a7266;
+    --line:#e6e0d5; --accent:#8a1f2b; --accent2:#2e5b6b; --gold:#c19a52;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:80px;-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,#8a1f2b,#5f141d);color:#fff;padding:18px 18px 16px;position:sticky;top:0;z-index:20}
+  header .kick{font-size:12px;letter-spacing:2px;opacity:.85}
+  header h1{margin:2px 0 0;font-size:21px;font-weight:800}
+  header .meta{font-size:12.5px;opacity:.9;margin-top:3px}
+
+  .daytabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;position:sticky;top:0;background:var(--bg);z-index:10}
+  .daytabs button{flex:none;background:#eae4d8;border:none;border-radius:20px;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--sub)}
+  .daytabs button.on{background:var(--accent);color:#fff}
+
+  .screen{display:none;padding:6px 14px 8px}
+  .screen.active{display:block}
+  .day{display:none}
+  .day.on{display:block}
+
+  .daychip{display:inline-block;background:var(--accent2);color:#fff;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:20px;margin:8px 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:13px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card h3{margin:0 0 2px;font-size:16.5px}
+  .card .type{font-size:12px;color:var(--sub);margin-bottom:9px}
+  .row{display:flex;gap:8px;font-size:13px;padding:3px 0;align-items:flex-start}
+  .row .ic{width:17px;flex:none;text-align:center}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:2px}
+  .b-need{background:#f6ddd6;color:#8a1f2b}
+  .b-ok{background:#dcece6;color:#2e5b6b}
+  .b-free{background:#e5efd6;color:#4a6b1f}
+  .btns{display:flex;gap:7px;margin-top:11px}
+  .btn{flex:1;text-align:center;text-decoration:none;font-size:13px;font-weight:700;padding:10px 6px;border-radius:11px;border:none;cursor:pointer}
+  .btn-map{background:#1a73e8;color:#fff}
+  .btn-guide{background:var(--gold);color:#3a2c0e}
+  .btn-book{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .transit{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);background:#efeadf;border-radius:11px;padding:8px 12px;margin:-2px 0 13px}
+
+  .ck-group{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin-bottom:13px}
+  .ck-group h4{font-size:14px;color:var(--accent2);margin:12px 0 6px}
+  .near{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+  .near:first-of-type{border-top:none}
+  .near .nleft{flex:1}
+  .near .nleft b{display:block;font-size:14px}
+  .near .nleft span{font-size:12px;color:var(--sub)}
+  .near .nstar{flex:none;font-size:12px;font-weight:700;color:var(--accent2);background:#eef4f1;padding:3px 8px;border-radius:8px}
+
+  .ck{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+  .ck:first-of-type{border-top:none}
+  .ck .box{width:22px;height:22px;border:2px solid #c7bfb0;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+  .ck.done .box{background:var(--accent2);border-color:var(--accent2)}
+  .ck.done .lbl{text-decoration:line-through;color:var(--sub)}
+  .ck small{color:var(--sub);font-size:11.5px}
+  .prog{font-size:12.5px;color:var(--sub);margin:2px 2px 12px}
+
+  .guide-list .card{cursor:pointer}
+  .guide-view{display:none;padding:0 0 20px}
+  .guide-view.active{display:block}
+  .gback{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer;z-index:5}
+  .gh{font-size:22px;font-weight:800;margin:2px 0 2px}
+  .gsub{color:var(--sub);font-size:13px;margin-bottom:16px}
+  .gsec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
+  .gsec h4{margin:0 0 7px;font-size:15px;color:var(--accent)}
+  .gsec p{margin:0 0 10px;font-size:14.3px}
+  .gsec p:last-child{margin:0}
+  .gtip{background:#fff7e8;border:1px solid #ecd9a8;border-radius:14px;padding:13px 15px;font-size:13.3px;margin-bottom:12px}
+  .gtip b{color:#9a7a2a}
+  .spot{border-left:3px solid var(--gold);padding-left:11px;margin:12px 0}
+  .spot b{display:block;font-size:14px}
+  .spot span{font-size:13.3px;color:#4a443b}
+  figure{margin:0 0 13px}
+  .gimg{width:100%;border-radius:12px;display:block;background:#e7e1d5}
+  figcaption{font-size:11.3px;color:var(--sub);text-align:center;margin-top:6px;line-height:1.4}
+
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:9px 0 8px;font-size:11px;color:var(--sub);font-weight:600}
+  nav button .ni{display:block;font-size:20px;margin-bottom:1px}
+  nav button.active{color:var(--accent)}
+  .note{font-size:11.5px;color:var(--sub);text-align:center;padding:6px 18px 2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kick">중부유럽 · 1/3 도시</div>
+  <h1>🇨🇿 프라하 여행</h1>
+  <div class="meta">2026. 8. 15(토) – 8. 18(화) · 대한항공</div>
+</header>
+
+<!-- ===== 일정 ===== -->
+<section id="s-plan" class="screen active">
+  <div class="daytabs">
+    <button class="on" onclick="showDay(1,this)">Day1 8/15</button>
+    <button onclick="showDay(2,this)">Day2 8/16</button>
+    <button onclick="showDay(3,this)">Day3 8/17</button>
+    <button onclick="showDay(4,this)">Day4 8/18</button>
+  </div>
+
+  <!-- Day 1 -->
+  <div class="day on" id="d1">
+    <span class="daychip">Day 1 · 8/15(토) · 도착 · 구시가 야경</span>
+
+    <div class="card"><h3>✈️ 인천 → 프라하</h3>
+      <div class="type">대한항공 · ICN 10:45 → PRG 16:45 (현지)</div>
+      <div class="row"><span class="ic">🛂</span><span>바츨라프 하벨 프라하 공항 도착 · 입국심사</span></div>
+    </div>
+
+    <div class="transit"><span>🚌</span><span>공항 → 시내: 버스 <b>119번</b> → 지하철 A선 환승 · 약 40분 · 90분권 50 CZK</span></div>
+
+    <div class="card"><h3>🏨 숙소 체크인</h3>
+      <div class="type">레지던스 · 프라하 (Pankrác/시내 방면)</div>
+      <div class="row"><span class="ic">🛏️</span><span>짐 풀고 잠깐 휴식 후 구시가로</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Pytloun+residence+Prague">📍 위치</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>카를교</h3>
+      <div class="type">Charles Bridge · 14세기 고딕 다리</div>
+      <div class="row"><span class="ic">🕗</span><span><b>24시간 개방</b> · 해질녘~밤 조명이 백미</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>다리 통행 무료</b> <span class="badge b-free">FREE</span> (양끝 탑 전망대는 유료)</span></div>
+      <div class="row"><span class="ic">📸</span><span>낮엔 인파 많음 · 이른 아침/저녁이 여유로움</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Charles+Bridge+Prague&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('charles')">🎧 가이드</button>
+      </div>
+    </div>
+
+    <div class="transit"><span>🚶</span><span>카를교 → 존 레논 벽 도보 약 5분</span></div>
+
+    <div class="card"><h3>존 레논 벽</h3>
+      <div class="type">John Lennon Wall · 자유의 낙서벽</div>
+      <div class="row"><span class="ic">🎟️</span><span><b>무료</b> <span class="badge b-free">FREE</span> · 24시간</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Lennon+Wall+Prague&travelmode=transit">📍 길찾기</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>🍽️ 저녁 — U Kalendů</h3>
+      <div class="type">전통 체코 요리 · 굴라시·꼴레뇨</div>
+      <div class="row"><span class="ic">💡</span><span>주말 저녁 예약 권장 · '주변' 탭에 대안 맛집</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=U+Kalendu+restaurant+Prague">📍 길찾기</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 2 -->
+  <div class="day" id="d2">
+    <span class="daychip">Day 2 · 8/16(일) · 프라하 성 지구</span>
+
+    <div class="card"><h3>스트라호프 수도원 도서관</h3>
+      <div class="type">Strahov Library · 바로크 도서관의 정수</div>
+      <div class="row"><span class="ic">🕗</span><span><b>오픈</b> 09:00–17:00 (도서관 관람 09:00–16:15)</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>티켓</b> 성인 190 CZK · 학생 90 CZK (사진촬영 별도 요금)</span></div>
+      <div class="row"><span class="ic">📌</span><span><b>예약</b> <span class="badge b-ok">불필요</span> 현장/온라인 · 홀 안엔 입장 불가(입구에서 관람)</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Strahov+Monastery+Library+Prague&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('strahov')">🎧 가이드</button>
+      </div>
+    </div>
+
+    <div class="transit"><span>🚶</span><span>스트라호프 → 프라하 성 도보 약 12분 (내리막)</span></div>
+
+    <div class="card"><h3>프라하 성 &amp; 성 비투스 대성당</h3>
+      <div class="type">Prague Castle · 세계 최대 고성 복합체</div>
+      <div class="row"><span class="ic">🕗</span><span><b>성 경내</b> 06:00–22:00 · <b>성당·구왕궁 등</b> 09:00–17:00 (일요일 성당 12:00부터)</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>기본권</b> 성인 450 CZK (성 비투스·구왕궁·성 이르지·황금소로 포함)</span></div>
+      <div class="row"><span class="ic">📌</span><span><b>예약</b> <span class="badge b-need">권장</span> 온라인 시간대 예약 · 보안검색 대기 있음</span></div>
+      <div class="row"><span class="ic">⏱️</span><span><b>추천 체류</b> 2~3시간 · 정오 근위병 교대식</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Prague+Castle&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('castle')">🎧 가이드</button>
+        <a class="btn btn-book" target="_blank" href="https://www.hrad.cz/en/prague-castle-for-visitors/tickets">예약</a>
+      </div>
+    </div>
+
+    <div class="transit"><span>🚶</span><span>프라하 성 → 말라스트라나 성 니콜라스 성당 도보 약 10분</span></div>
+
+    <div class="card"><h3>성 니콜라스 성당 (말라스트라나)</h3>
+      <div class="type">St. Nicholas Church · 프라하 바로크의 걸작</div>
+      <div class="row"><span class="ic">🕗</span><span><b>오픈</b> 대략 10:00–17:00 (계절·미사에 따라 변동, 현장 확인)</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>입장료</b> 약 150 CZK · 종탑 전망 별도</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=St+Nicholas+Church+Mala+Strana+Prague&travelmode=transit">📍 길찾기</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>발트슈타인 정원</h3>
+      <div class="type">Wallenstein Garden · 상원 옆 바로크 정원</div>
+      <div class="row"><span class="ic">🎟️</span><span><b>무료</b> <span class="badge b-free">FREE</span> · 공작새가 노니는 무료 정원</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Wallenstein+Garden+Prague&travelmode=transit">📍 길찾기</a>
+      </div>
+    </div>
+    <p class="note">※ 일요일은 성당 미사 시간에 관람 제한 — 오전보다 오후 방문 추천.</p>
+  </div>
+
+  <!-- Day 3 -->
+  <div class="day" id="d3">
+    <span class="daychip">Day 3 · 8/17(월) · 구시가 &amp; 신시가</span>
+
+    <div class="card"><h3>구시청사 &amp; 천문시계</h3>
+      <div class="type">Astronomical Clock (Orloj) · 1410년~</div>
+      <div class="row"><span class="ic">🕗</span><span><b>탑·내부</b> 화–일 09:00–20:00, 월 11:00–20:00 · <b>정각 사도행진</b> 09:00–23:00</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>광장에서 시계 보기 무료</b> <span class="badge b-free">FREE</span> · 탑 전망대 성인 350 CZK</span></div>
+      <div class="row"><span class="ic">💡</span><span>개장 첫 1시간 얼리버드 50% (175 CZK)</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Prague+Astronomical+Clock&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('orloj')">🎧 가이드</button>
+      </div>
+    </div>
+
+    <div class="transit"><span>🚶</span><span>구시가 광장 주변 도보권: 틴 성당·화약탑·하벨 시장 모두 5~7분</span></div>
+
+    <div class="card"><h3>틴 성당 &amp; 화약탑</h3>
+      <div class="type">Týn Church · Powder Tower · 구시가 랜드마크</div>
+      <div class="row"><span class="ic">⛪</span><span>틴 성당 내부 무료(기부) · 화약탑 전망 약 190 CZK</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Church+of+Our+Lady+before+Tyn+Prague&travelmode=transit">📍 틴성당</a>
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Powder+Tower+Prague&travelmode=transit">📍 화약탑</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>하벨 시장 &amp; 점심</h3>
+      <div class="type">Havelské tržiště · 600년 된 노천시장</div>
+      <div class="row"><span class="ic">🛍️</span><span>기념품·과일·간식 · '주변' 탭에 점심 맛집</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Havelske+trziste+Prague&travelmode=transit">📍 길찾기</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>국립 박물관</h3>
+      <div class="type">National Museum · 바츨라프 광장 꼭대기</div>
+      <div class="row"><span class="ic">🕗</span><span><b>오픈</b> 10:00–18:00 (수 –20:00)</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>티켓</b> 성인 약 300 CZK · 15세 이하 무료</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=National+Museum+Prague&travelmode=transit">📍 길찾기</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>페트린 전망대</h3>
+      <div class="type">Petřín Tower · '프라하의 에펠탑'</div>
+      <div class="row"><span class="ic">🕗</span><span><b>오픈</b> 10:00–22:00 (여름) · 299계단 또는 엘리베이터</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>티켓</b> 성인 250 CZK (+ 엘리베이터 150 CZK)</span></div>
+      <div class="row"><span class="ic">⚠️</span><span><b>푸니쿨라(케이블카) 공사 중</b> — 도보 등반 필요, 시간 여유 있게</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Petrin+Tower+Prague&travelmode=transit">📍 길찾기</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>🍰 카페 — Cukrárna Myšák</h3>
+      <div class="type">1904년 개업 프라하 대표 디저트</div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Cukrarna+Mysak+Prague">📍 길찾기</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day 4 -->
+  <div class="day" id="d4">
+    <span class="daychip">Day 4 · 8/18(화) · 빈으로 이동</span>
+    <div class="card"><h3>체크아웃 &amp; 마지막 산책</h3>
+      <div class="type">짐 맡기고 근처 카페·기념품</div>
+    </div>
+    <div class="card"><h3>🚆 프라하 → 빈</h3>
+      <div class="type">RegioJet · 프라하 09:00 출발 → 빈 13:20 도착 · <b>예약완료</b></div>
+      <div class="row"><span class="ic">🚉</span><span>프라하 중앙역(Praha hl.n.) <b>09:00 출발</b> → 빈 중앙역(Wien Hbf) <b>13:20 도착</b></span></div>
+      <div class="row"><span class="ic">💡</span><span>여권 소지 · 물·간식 준비 · 약 4시간 20분</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Praha+hlavni+nadrazi&travelmode=transit">📍 프라하 중앙역</a>
+      </div>
+    </div>
+    <p class="note">🎉 빈 도착 후엔 '빈 여행앱'으로 이어집니다 (다음 제작 예정).</p>
+  </div>
+</section>
+
+<!-- ===== 주변 ===== -->
+<section id="s-near" class="screen">
+  <span class="daychip" style="background:#1a73e8">🍽️ 동선·숙소 주변 · 구글맵 평점순</span>
+
+  <div class="ck-group"><h4>🍝 맛집 (체코 전통 · 점심/저녁)</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=U+Kalendu+Prague">
+      <div class="nleft"><b>U Kalendů</b><span>일정에 담긴 곳 · 굴라시·꼴레뇨</span></div><div class="nstar">⭐</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Lokal+Dlouhaaa+Prague">
+      <div class="nleft"><b>Lokál Dlouhá</b><span>현지인 인기 체코 선술집 · 생맥주</span></div><div class="nstar">⭐4.5</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Mlejnice+restaurant+Prague">
+      <div class="nleft"><b>Mlejnice</b><span>구시가 인근 가성비 체코 요리</span></div><div class="nstar">⭐4.5</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=U+Fleku+Prague">
+      <div class="nleft"><b>U Fleků</b><span>1499년~ 자가양조 흑맥주 맥주홀</span></div><div class="nstar">⭐4.3</div></a>
+  </div>
+
+  <div class="ck-group"><h4>☕ 카페 · 디저트</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Cukrarna+Mysak+Prague">
+      <div class="nleft"><b>Cukrárna Myšák</b><span>일정에 담긴 곳 · 1904년 전통 디저트</span></div><div class="nstar">⭐</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Cafe+Louvre+Prague">
+      <div class="nleft"><b>Café Louvre</b><span>1902년~ 카프카·아인슈타인 단골 카페</span></div><div class="nstar">⭐4.5</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Kavarna+Slavia+Prague">
+      <div class="nleft"><b>Kavárna Slavia</b><span>강변 뷰 · 국립극장 맞은편 클래식 카페</span></div><div class="nstar">⭐4.4</div></a>
+  </div>
+
+  <div class="ck-group"><h4>🛒 숙소 근처 마트 (아침거리·장보기)</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Albert+supermarket+Prague">
+      <div class="nleft"><b>Albert</b><span>대형 슈퍼 · 아침 빵·과일·물 · 대개 ~21시</span></div><div class="nstar">📍</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Billa+supermarket+Prague">
+      <div class="nleft"><b>Billa</b><span>중형 슈퍼 · 저녁 장보기</span></div><div class="nstar">📍</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Zabka+potraviny+Prague">
+      <div class="nleft"><b>Žabka / Potraviny</b><span>동네 편의점 · 밤·이른 아침</span></div><div class="nstar">📍</div></a>
+  </div>
+
+  <div class="ck-group"><h4>🚻 동선 근처 화장실</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=toilet+Old+Town+Square+Prague">
+      <div class="nleft"><b>구시가 광장 주변</b><span>유료 약 20 CZK · 동전 준비</span></div><div class="nstar">🚻</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=toilet+Prague+Castle">
+      <div class="nleft"><b>프라하 성 경내</b><span>관내 화장실 · 입장 전 이용</span></div><div class="nstar">🚻</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=WC+near+Charles+Bridge+Prague">
+      <div class="nleft"><b>카를교 양끝</b><span>말라스트라나·구시가 쪽 공중화장실</span></div><div class="nstar">🚻</div></a>
+  </div>
+  <p class="note">💡 체코 화장실은 대부분 유료(10~30 CZK). 카페·박물관 이용 시 미리 다녀오기.</p>
+</section>
+
+<!-- ===== 가이드 ===== -->
+<section id="s-guide" class="screen">
+  <div class="guide-list" id="guideList">
+    <span class="daychip" style="background:var(--gold);color:#3a2c0e">🎧 읽는 오디오 가이드 · 주요 명소</span>
+    <div class="card" onclick="openGuide('castle')"><h3>프라하 성 &amp; 성 비투스</h3>
+      <div class="type">약 7분 · 사진 포함</div>
+      <div class="row"><span class="ic">👑</span><span>천 년 왕좌, 무하의 스테인드글라스, 창밖 투척 사건</span></div></div>
+    <div class="card" onclick="openGuide('charles')"><h3>카를교</h3>
+      <div class="type">약 5분</div>
+      <div class="row"><span class="ic">🌉</span><span>카를 4세, 성 얀 네포무츠키 동상의 전설</span></div></div>
+    <div class="card" onclick="openGuide('strahov')"><h3>스트라호프 도서관</h3>
+      <div class="type">약 4분</div>
+      <div class="row"><span class="ic">📚</span><span>지식을 천장화로 그린 수도사들</span></div></div>
+    <div class="card" onclick="openGuide('orloj')"><h3>천문시계 (오를로이)</h3>
+      <div class="type">약 5분</div>
+      <div class="row"><span class="ic">⏳</span><span>눈을 멀게 한 장인 전설과 죽음의 종</span></div></div>
+  </div>
+
+  <!-- 프라하 성 -->
+  <div class="guide-view" id="g-castle">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">프라하 성 &amp; 성 비투스 대성당</div>
+    <div class="gsub">기네스북이 인정한 세계 최대의 고성 · 9세기~</div>
+
+    <div class="gtip">💡 <b>이렇게 보세요</b> 프라하 성은 '성 한 채'가 아니라 <b>궁전·성당·수도원·골목이 뭉친 작은 도시</b>예요. 핵심 순서는 ①성 비투스 대성당 → ②구 왕궁(창밖 투척의 방) → ③황금소로. 이 셋만 기억하고 들어가세요.</div>
+
+    <div class="gsec"><h4>천 년을 이어온 권력의 자리</h4>
+      <p>9세기 보헤미아 공작이 여기 언덕에 요새를 세운 뒤, 이곳은 <b>보헤미아 왕 → 신성로마제국 황제 → 체코슬로바키아 대통령 → 오늘날 체코 대통령</b>까지 천 년 넘게 최고 권력의 거처였어요. 지금도 대통령 집무실이 이 안에 있습니다. 유럽에서 이렇게 오래 '현역'인 성은 드물어요.</p></div>
+
+    <div class="gsec"><h4>성 비투스 — 600년 걸린 성당</h4>
+      <p>1344년 카를 4세가 착공한 이 고딕 대성당은 전쟁과 재정난으로 공사가 끊기고 이어지길 반복해 <b>1929년에야 완공</b>됐어요. 무려 585년. 그래서 안에 들어가면 앞쪽의 중세 고딕과 뒤쪽의 근대 양식이 한 건물에 공존합니다.</p></div>
+
+    <figure>
+      <img class="gimg" loading="lazy" onerror="this.parentNode.style.display='none'"
+        src="https://commons.wikimedia.org/wiki/Special:FilePath/Alfons%20Mucha%20-%201896%20-%20Zodiac.jpg?width=520" alt="알폰스 무하">
+      <figcaption>알폰스 무하의 대표 양식(‘조디악’, 1896, 공개 도메인). 무하는 성 비투스 대성당의 스테인드글라스 창(1931)도 디자인했습니다 — 성당 왼쪽 회랑에서 찾아보세요.</figcaption>
+    </figure>
+
+    <div class="spot"><b>👀 꼭 찾을 것 — 무하의 스테인드글라스</b>
+      <span>대부분의 창은 빛을 '투과'시키지만, 아르누보 거장 <b>알폰스 무하</b>가 그린 이 창은 물감으로 직접 칠한 듯 색이 진하고 이야기가 가득해요. 체코 수호성인 성 치릴로와 메토디우스의 일생이 담겨 있습니다. 성당 안에서 가장 화사한 창이라 금방 눈에 띕니다.</span></div>
+
+    <div class="spot"><b>👀 성 얀 네포무츠키의 은 무덤</b>
+      <span>2톤의 순은으로 만든 화려한 무덤. 이 성인 이야기는 카를교 가이드로 이어집니다 — 두 곳을 엮어서 보면 훨씬 재밌어요.</span></div>
+
+    <div class="gsec"><h4>구 왕궁 — 30년 전쟁의 방아쇠</h4>
+      <p>1618년, 성난 신교도 귀족들이 이 왕궁 창문으로 황제의 관리 두 명을 <b>던져버린</b> 사건('프라하 창밖 투척')이 벌어져요. 관리들은 거름더미에 떨어져 살았지만, 이 사건이 유럽을 폐허로 만든 <b>30년 전쟁</b>의 도화선이 됩니다. 그 창문이 아직 그 자리에 있어요.</p></div>
+
+    <div class="gtip">🚶 <b>동선 팁</b> 위쪽 스트라호프에서 시작해 프라하 성으로 <b>내려오는 방향</b>이 편해요(오르막 최소화). 정오엔 정문에서 근위병 교대식.</div>
+  </div>
+
+  <!-- 카를교 -->
+  <div class="guide-view" id="g-charles">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">카를교</div>
+    <div class="gsub">1357년 착공 · 블타바 강을 건너는 30개의 성상</div>
+
+    <div class="gtip">💡 <b>다리 위에서</b> 이 다리엔 <b>30개의 바로크 성인 조각</b>이 늘어서 있어요. 대부분 복제품이고 진품은 박물관에 있지만, 그중 딱 하나 <b>만지면 소원이 이뤄진다</b>는 동상이 있습니다. 찾아볼까요?</div>
+
+    <div class="gsec"><h4>숫자에 집착한 황제, 카를 4세</h4>
+      <p>다리를 세운 카를 4세는 점성술을 믿었어요. 그래서 초석을 놓은 시각이 <b>1357년 9월 7일 5시 31분</b> — 1·3·5·7·9·7·5·3·1로 이어지는 회문(팰린드롬) 숫자에 맞췄다는 이야기가 전해집니다. 다리 하나에도 우주의 질서를 담으려 한 거죠.</p></div>
+
+    <div class="spot"><b>👀 만지면 소원 — 성 얀 네포무츠키 상</b>
+      <span>다리 중간, 받침대의 <b>금빛으로 반질반질 닳은 부조</b>가 그 증거예요. 수백 년간 사람들이 만져서 그 부분만 황금색으로 빛납니다. 이 성인은 왕비의 고해성사 비밀을 끝까지 지키다 바로 이 다리에서 강으로 던져졌다고 전해져요. 그가 떨어진 자리엔 별 다섯 개 표식이 있습니다.</span></div>
+
+    <div class="gsec"><h4>왜 그의 머리 위엔 별 다섯 개일까</h4>
+      <p>강에 던져진 그의 시신이 떠오를 때 머리 주위에 <b>다섯 개의 별</b>이 빛났다는 전설 때문이에요. 그래서 성 얀 네포무츠키 상은 늘 별 다섯 개의 후광을 두르고 있습니다. 프라하 성의 은빛 무덤 주인이 바로 이 성인이에요 — 두 장소가 이렇게 연결됩니다.</p></div>
+
+    <div class="gtip">📸 <b>사진 팁</b> 해 뜨기 직후가 마법의 시간 — 인파 없이 텅 빈 다리와 성 실루엣을 담을 수 있어요. 저녁엔 가로등이 켜지며 또 다른 분위기.</div>
+  </div>
+
+  <!-- 스트라호프 -->
+  <div class="guide-view" id="g-strahov">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">스트라호프 수도원 도서관</div>
+    <div class="gsub">1143년 설립 · 신학의 방 &amp; 철학의 방</div>
+
+    <div class="gtip">💡 <b>왜 유명할까</b> SNS에서 '세상에서 가장 아름다운 도서관'으로 꼽히는 곳. 두 개의 홀 — <b>초록빛 신학의 방</b>과 <b>천장화로 뒤덮인 철학의 방</b> — 이 핵심이에요.</div>
+
+    <div class="gsec"><h4>지식의 지도를 천장에 그리다</h4>
+      <p>철학의 방 천장화는 단순한 장식이 아니에요. <b>인류의 지적 발전 전체</b>를 한 화면에 그린 '지식의 파노라마'입니다. 고대 그리스 철학자부터 계몽주의까지, 인간이 쌓아온 지혜가 천장 위에 펼쳐져 있어요. 수도사들에게 도서관은 곧 우주의 축소판이었죠.</p></div>
+
+    <div class="gsec"><h4>홀 안엔 왜 못 들어갈까</h4>
+      <p>수천 권의 고서를 습기와 손상에서 지키기 위해, 방문객은 <b>입구에서 안을 들여다보는</b> 방식으로만 관람해요. 아쉽지만 그 덕에 수백 년 된 책들이 지금도 살아있습니다. 문틀 안쪽으로 카메라를 넣어 찍으면 홀 전체가 담겨요.</p></div>
+
+    <div class="spot"><b>👀 '호기심의 방'도 놓치지 마세요</b>
+      <span>두 홀을 잇는 복도엔 수도사들이 모은 진귀한 표본들 — 말린 바다생물, 이국의 유물이 유리장에 전시돼 있어요. 인터넷도 없던 시절, 세계를 수집하려 한 흔적입니다.</span></div>
+
+    <div class="gtip">📸 <b>보너스</b> 도서관 앞마당은 프라하 시가지가 한눈에 보이는 <b>숨은 전망 포인트</b>. 근처 수도원 양조장 맥주도 유명해요.</div>
+  </div>
+
+  <!-- 천문시계 -->
+  <div class="guide-view" id="g-orloj">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">천문시계 (오를로이)</div>
+    <div class="gsub">1410년 제작 · 지금도 작동하는 세계 최고(最古)의 천문시계</div>
+
+    <div class="gtip">💡 <b>정각을 노리세요</b> 매 정각(09:00–23:00), 창문이 열리고 <b>12사도가 행진</b>하고 해골이 종을 울립니다. 1분 남짓의 짧은 쇼라 시작 5분 전엔 광장에 자리를 잡으세요.</div>
+
+    <div class="gsec"><h4>눈이 멀어버린 장인의 전설</h4>
+      <p>전설에 따르면, 시계를 만든 장인 <b>하누시</b>가 너무 훌륭한 작품을 만들자 시의회는 그가 다른 도시에 똑같은 걸 만들까 두려워했어요. 그래서 <b>그의 눈을 멀게 했다</b>고 합니다. 분노한 하누시는 마지막으로 시계 장치에 손을 넣어 톱니를 부수고 쓰러졌고, 시계는 이후 오랫동안 멈춰 있었다는 이야기예요. (역사적 사실보다 전설에 가깝지만, 이 시계의 신비를 완성하는 이야기죠.)</p></div>
+
+    <div class="spot"><b>👀 시계를 '읽는' 법</b>
+      <span>이 시계는 시간만 알려주는 게 아니에요. 파란·검은 배경은 낮과 밤, 황금 손은 태양, 별 손은 별자리의 위치를 나타냅니다. 중세 사람들에게 이건 <b>하늘 전체를 담은 우주 모형</b>이었어요.</span></div>
+
+    <div class="spot"><b>👀 네 개의 인형이 주는 경고</b>
+      <span>시계 양옆 네 인형은 중세인이 경계한 것들 — <b>허영(거울 든 남자), 탐욕(돈주머니), 죽음(해골), 쾌락</b>. 정각이 되면 죽음이 줄을 당겨 종을 울리고, 다른 인형들은 고개를 저어요. "시간은 흐르고 죽음은 온다"는 중세의 메시지입니다.</span></div>
+
+    <div class="gsec"><h4>아래쪽 달력판 — 요제프 마네스</h4>
+      <p>위 시계 아래의 원형 달력판은 19세기 체코 화가 <b>요제프 마네스</b>가 그린 것으로, 열두 달의 농촌 생활과 별자리를 담았어요. 원본은 손상을 막으려 시립박물관에 있고, 지금 걸린 건 복제본입니다.</p></div>
+
+    <div class="gtip">💡 <b>솔직 팁</b> 막상 쇼는 짧고 소박해서 "이게 다야?"라는 반응도 많아요. 하지만 <b>이 이야기들을 알고 보면</b> 600년 된 시계가 완전히 다르게 보입니다. 아는 만큼 보이는 대표적인 곳.</div>
+  </div>
+</section>
+
+<!-- ===== 체크리스트 ===== -->
+<section id="s-check" class="screen">
+  <span class="daychip" style="background:#5f141d">✅ 프라하 준비 체크리스트</span>
+  <div class="prog" id="ckProg">0 / 0 완료</div>
+
+  <div class="ck-group"><h4>🗓️ 출발 전</h4>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">여권 유효기간 6개월 이상 확인</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">프라하 성 온라인 예약 <small>시간대 지정 권장</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">프라하→빈 RegioJet 기차표 예약 <small>좌석 지정</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">U Kalendů 등 저녁 식당 예약</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">여행자보험 · 항공권/숙소 바우처 캡처</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">체코 코루나(CZK) 소액 환전 <small>화장실·시장용 동전</small></div></div>
+  </div>
+
+  <div class="ck-group"><h4>🎒 짐 싸기</h4>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">유럽 어댑터(C타입) · 보조배터리</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">eSIM/유심</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">성당용 옷 <small>어깨·무릎 가리기</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">편한 신발 <small>자갈길·페트린 299계단</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">얇은 겉옷 <small>아침저녁 쌀쌀</small></div></div>
+  </div>
+
+  <div class="ck-group"><h4>📲 현지 도착 후</h4>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">PID Lítačka 앱 설치 <small>교통권 46 CZK</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">구글맵 프라하 오프라인 지도 다운로드</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">소매치기 주의 <small>구시가·카를교·트램</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">환전 사기 주의 <small>사설 환전소 수수료 확인</small></div></div>
+  </div>
+  <p class="note">체크는 이 기기에 저장돼요.</p>
+</section>
+
+<!-- ===== 탭바 ===== -->
+<nav>
+  <button class="active" onclick="show('plan',this)"><span class="ni">📅</span>일정</button>
+  <button onclick="show('near',this)"><span class="ni">🍽️</span>주변</button>
+  <button onclick="show('guide',this)"><span class="ni">🎧</span>가이드</button>
+  <button onclick="show('check',this)"><span class="ni">✅</span>준비물</button>
+</nav>
+
+<script>
+  function show(id,btn){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s-'+id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');window.scrollTo(0,0);
+  }
+  function showDay(n,btn){
+    document.querySelectorAll('.day').forEach(d=>d.classList.remove('on'));
+    document.getElementById('d'+n).classList.add('on');
+    document.querySelectorAll('.daytabs button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');window.scrollTo(0,0);
+  }
+  function openGuide(key){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s-guide').classList.add('active');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('nav button')[2].classList.add('active');
+    document.getElementById('guideList').style.display='none';
+    document.querySelectorAll('.guide-view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('g-'+key).classList.add('active');window.scrollTo(0,0);
+  }
+  function closeGuide(){
+    document.querySelectorAll('.guide-view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('guideList').style.display='block';window.scrollTo(0,0);
+  }
+  function refreshProg(){
+    const all=document.querySelectorAll('.ck'),done=document.querySelectorAll('.ck.done');
+    document.getElementById('ckProg').textContent=done.length+' / '+all.length+' 완료';
+  }
+  function tick(el){
+    el.classList.toggle('done');
+    try{localStorage.setItem('prg_checks',JSON.stringify([...document.querySelectorAll('.ck')].map(c=>c.classList.contains('done'))));}catch(e){}
+    refreshProg();
+  }
+  (function(){try{const s=JSON.parse(localStorage.getItem('prg_checks')||'[]');
+    document.querySelectorAll('.ck').forEach((c,i)=>{if(s[i])c.classList.add('done');});}catch(e){}refreshProg();})();
+</script>
+</body>
+</html>

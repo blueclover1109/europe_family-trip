@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>부다페스트 여행</title>
+<style>
+  :root{--bg:#f1f0ea;--card:#fff;--ink:#20211c;--sub:#71776a;--line:#e2e2d5;--accent:#2e5b6b;--accent2:#4a7a4a;--gold:#c19a52}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:80px;-webkit-font-smoothing:antialiased}
+  header{background:linear-gradient(135deg,#2e5b6b,#1d3d49);color:#fff;padding:18px 18px 16px;position:sticky;top:0;z-index:20}
+  header .kick{font-size:12px;letter-spacing:2px;opacity:.85}
+  header h1{margin:2px 0 0;font-size:21px;font-weight:800}
+  header .meta{font-size:12.5px;opacity:.9;margin-top:3px}
+  .daytabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 4px;position:sticky;top:0;background:var(--bg);z-index:10}
+  .daytabs button{flex:none;background:#e6e6d8;border:none;border-radius:20px;padding:7px 13px;font-size:12.5px;font-weight:700;color:var(--sub)}
+  .daytabs button.on{background:var(--accent);color:#fff}
+  .screen{display:none;padding:6px 14px 8px}.screen.active{display:block}
+  .day{display:none}.day.on{display:block}
+  .daychip{display:inline-block;background:var(--accent2);color:#fff;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:20px;margin:8px 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:13px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card h3{margin:0 0 2px;font-size:16.5px}
+  .card .type{font-size:12px;color:var(--sub);margin-bottom:9px}
+  .row{display:flex;gap:8px;font-size:13px;padding:3px 0;align-items:flex-start}
+  .row .ic{width:17px;flex:none;text-align:center}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;margin-left:2px}
+  .b-need{background:#f6ddd6;color:#8a2f3b}.b-ok{background:#dcece6;color:#2e5b6b}.b-free{background:#e5efd6;color:#4a6b1f}
+  .btns{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+  .btn{flex:1;min-width:88px;text-align:center;text-decoration:none;font-size:13px;font-weight:700;padding:10px 6px;border-radius:11px;border:none;cursor:pointer}
+  .btn-map{background:#1a73e8;color:#fff}.btn-guide{background:var(--gold);color:#3a2c0e}.btn-book{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+  .transit{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sub);background:#eaeadd;border-radius:11px;padding:8px 12px;margin:-2px 0 13px}
+  .ck-group{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px;margin-bottom:13px}
+  .ck-group h4{font-size:14px;color:var(--accent2);margin:12px 0 6px}
+  .near{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+  .near:first-of-type{border-top:none}
+  .near .nleft{flex:1}.near .nleft b{display:block;font-size:14px}.near .nleft span{font-size:12px;color:var(--sub)}
+  .near .nstar{flex:none;font-size:12px;font-weight:700;color:var(--accent2);background:#eef4f1;padding:3px 8px;border-radius:8px}
+  .ck{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;cursor:pointer}
+  .ck:first-of-type{border-top:none}
+  .ck .box{width:22px;height:22px;border:2px solid #c7bfb0;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+  .ck.done .box{background:var(--accent2);border-color:var(--accent2)}
+  .ck.done .lbl{text-decoration:line-through;color:var(--sub)}
+  .ck small{color:var(--sub);font-size:11.5px}
+  .prog{font-size:12.5px;color:var(--sub);margin:2px 2px 12px}
+  .guide-list .card{cursor:pointer}
+  .guide-view{display:none;padding:0 0 20px}.guide-view.active{display:block}
+  .gback{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer;z-index:5}
+  .gh{font-size:22px;font-weight:800;margin:2px 0 2px}
+  .gsub{color:var(--sub);font-size:13px;margin-bottom:16px}
+  .gsec{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px}
+  .gsec h4{margin:0 0 7px;font-size:15px;color:var(--accent)}
+  .gsec p{margin:0 0 10px;font-size:14.3px}.gsec p:last-child{margin:0}
+  .gtip{background:#fff7e8;border:1px solid #ecd9a8;border-radius:14px;padding:13px 15px;font-size:13.3px;margin-bottom:12px}
+  .gtip b{color:#9a7a2a}
+  .gsolemn{background:#eef1f2;border:1px solid #d3dadd;border-radius:14px;padding:13px 15px;font-size:13.3px;margin-bottom:12px}
+  .spot{border-left:3px solid var(--gold);padding-left:11px;margin:12px 0}
+  .spot b{display:block;font-size:14px}.spot span{font-size:13.3px;color:#4a443b}
+  figure{margin:0 0 13px}
+  .gimg{width:100%;border-radius:12px;display:block;background:#e7e1d5}
+  figcaption{font-size:11.3px;color:var(--sub);text-align:center;margin-top:6px;line-height:1.4}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:none;padding:9px 0 8px;font-size:11px;color:var(--sub);font-weight:600}
+  nav button .ni{display:block;font-size:20px;margin-bottom:1px}
+  nav button.active{color:var(--accent)}
+  .note{font-size:11.5px;color:var(--sub);text-align:center;padding:6px 18px 2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kick">중부유럽 · 3/3 도시</div>
+  <h1>🇭🇺 부다페스트 여행</h1>
+  <div class="meta">2026. 8. 20(목) – 8. 22(토) · 다뉴브의 진주</div>
+</header>
+
+<section id="s-plan" class="screen active">
+  <div class="daytabs">
+    <button class="on" onclick="showDay(1,this)">Day1 8/20</button>
+    <button onclick="showDay(2,this)">Day2 8/21</button>
+    <button onclick="showDay(3,this)">Day3 8/22</button>
+  </div>
+
+  <!-- Day 1 -->
+  <div class="day on" id="d1">
+    <span class="daychip">Day 1 · 8/20(목) · 도착 · 부다 왕궁 언덕</span>
+
+    <div class="card"><h3>🚆 켈렌푈드역 도착</h3>
+      <div class="type">RegioJet · 빈 13:20 출발 → Kelenföld 15:58 도착 · <b>예약완료</b></div>
+      <div class="row"><span class="ic">🕒</span><span>빈 중앙역 <b>13:20 출발</b> → 켈렌푈드 <b>15:58 도착</b></span></div>
+      <div class="row"><span class="ic">🚇</span><span>지하철 M4로 시내 이동 · 1회권 500 HUF</span></div>
+      <div class="btns"><a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Kelenfold+railway+station+Budapest">📍 위치</a></div>
+    </div>
+
+    <div class="card"><h3>🏨 칼라스 하우스 체크인</h3>
+      <div class="type">4성급 · 안드라시 거리</div>
+      <div class="btns"><a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Kallas+House+Budapest">📍 위치</a></div>
+    </div>
+
+    <div class="card"><h3>🍽️ Spirit of Corvin (예성이집)</h3>
+      <div class="type">현지 인기 식당 · 이른 저녁</div>
+      <div class="btns"><a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Spirit+of+Corvin+Budapest">📍 길찾기</a></div>
+    </div>
+
+    <div class="transit"><span>🚌</span><span>왕궁 언덕(Várhegy)로 이동 · 버스 16번 또는 M2 Széll Kálmán tér 환승</span></div>
+
+    <div class="card"><h3>어부의 요새</h3>
+      <div class="type">Halászbástya · 동화 속 백색 성벽 전망대</div>
+      <div class="row"><span class="ic">🕗</span><span><b>상단 전망대</b> 09:00–21:00 유료 · <b>09시 이전·21시 이후 무료</b></span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>상단 티켓</b> 성인 약 1,700 HUF(€4) · 아래 테라스는 무료 <span class="badge b-free">일부 FREE</span></span></div>
+      <div class="row"><span class="ic">🌅</span><span>국회의사당·다뉴브 야경 최고 포인트 · 일몰 시간 추천</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Fishermans+Bastion+Budapest&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('castle')">🎧 가이드</button>
+      </div>
+    </div>
+
+    <div class="card"><h3>마차시 성당</h3>
+      <div class="type">Mátyás-templom · 역대 왕의 대관식 성당</div>
+      <div class="row"><span class="ic">🕗</span><span><b>오픈</b> 09:00–17:00 (미사·행사 시 변동)</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>티켓</b> 성인 약 2,900 HUF · 종탑 3,400 HUF(10분 가이드 포함)</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Matthias+Church+Budapest&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('castle')">🎧 가이드</button>
+      </div>
+    </div>
+
+    <div class="card"><h3>부다 성 (왕궁)</h3>
+      <div class="type">Budavári Palota · 국립미술관·역사박물관</div>
+      <div class="row"><span class="ic">🕗</span><span>왕궁 언덕·안뜰은 <b>무료 산책</b> <span class="badge b-free">FREE</span> · 내부 박물관은 개별 유료</span></div>
+      <div class="row"><span class="ic">🚡</span><span>클라크 아담 광장에서 <b>푸니쿨라</b> 탑승 가능(유료)</span></div>
+      <div class="btns"><a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Buda+Castle+Budapest&travelmode=transit">📍 길찾기</a></div>
+    </div>
+  </div>
+
+  <!-- Day 2 -->
+  <div class="day" id="d2">
+    <span class="daychip">Day 2 · 8/21(금) · 페스트 시내 하이라이트</span>
+
+    <div class="card"><h3>국회의사당</h3>
+      <div class="type">Országház · 다뉴브 강변의 네오고딕 걸작</div>
+      <div class="row"><span class="ic">🕗</span><span><b>오픈</b> 4–10월 08:00–18:00 · 가이드 투어로만 내부 관람</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>티켓</b> 비EU(한국) 성인 8,000 HUF(€21) · EU 4,000 HUF</span></div>
+      <div class="row"><span class="ic">📌</span><span><b>예약</b> <span class="badge b-need">필수</span> 여름엔 1~3주 전 매진 · 국회 회기 중 제한</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Hungarian+Parliament+Building&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('parliament')">🎧 가이드</button>
+        <a class="btn btn-book" target="_blank" href="https://jegymester.hu/eng/producer/518/orszaghaz">예약</a>
+      </div>
+    </div>
+
+    <div class="transit"><span>🚶</span><span>국회의사당 → 유대인의 신발 강변 따라 도보 약 5분</span></div>
+
+    <div class="card"><h3>다뉴브 강가의 신발</h3>
+      <div class="type">Shoes on the Danube · 홀로코스트 추모 조형물</div>
+      <div class="row"><span class="ic">🕯️</span><span>1944–45년 희생된 이들을 기리는 <b>추모 공간</b> · 무료 <span class="badge b-free">FREE</span></span></div>
+      <div class="row"><span class="ic">🤍</span><span>사진보다 잠시 멈춰 의미를 새기는 곳 · 가이드에 배경 정리</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Shoes+on+the+Danube+Bank&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('shoes')">🎧 가이드</button>
+      </div>
+    </div>
+
+    <div class="card"><h3>성 이슈트반 대성당</h3>
+      <div class="type">Szent István-bazilika · 헝가리 최대 성당</div>
+      <div class="row"><span class="ic">🕗</span><span><b>본당</b> 월–토 09:00–17:45, 일 13:00–17:45 · <b>파노라마 테라스</b> 주로 월–목(금–일 휴무 가능, 여름 변동)</span></div>
+      <div class="row"><span class="ic">🎟️</span><span><b>본당</b> 약 2,000 HUF · <b>돔 전망대</b> 3,200 HUF(엘리베이터/364계단)</span></div>
+      <div class="row"><span class="ic">⚠️</span><span>오늘은 금요일 — 돔 테라스 운영 여부 <b>현장/공식 확인</b></span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=St+Stephens+Basilica+Budapest&travelmode=transit">📍 길찾기</a>
+        <button class="btn btn-guide" onclick="openGuide('basilica')">🎧 가이드</button>
+      </div>
+    </div>
+
+    <div class="card"><h3>엘리자베트 광장 · 안드라시 거리</h3>
+      <div class="type">Erzsébet tér · Andrássy út · 도심 산책</div>
+      <div class="row"><span class="ic">🌳</span><span>도심 광장에서 잠깐 쉬고, 안드라시 대로 따라 오페라 방면</span></div>
+      <div class="btns"><a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Erzsebet+ter+Budapest&travelmode=transit">📍 길찾기</a></div>
+    </div>
+
+    <div class="card"><h3>헝가리 국립 오페라 하우스</h3>
+      <div class="type">Magyar Állami Operaház · 안드라시 거리</div>
+      <div class="row"><span class="ic">🎭</span><span>내부 가이드 투어 또는 외관 감상 · 유럽 3대 오페라하우스로 꼽힘</span></div>
+      <div class="btns"><a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Hungarian+State+Opera+House&travelmode=transit">📍 길찾기</a></div>
+    </div>
+
+    <div class="card"><h3>🍽️🍰 식사 &amp; 카페 (도보 코스)</h3>
+      <div class="type">Paraszt Konyha · Zserbó · Menza · Párisi · Molnár's</div>
+      <div class="row"><span class="ic">🥘</span><span>헝가리 가정식·굴라시 → 제르보/몰나르 굴뚝빵 → 파리시 파서지</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Paraszt+Konyha+restaurant+Budapest">📍 식당</a>
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Molnar+kurtoskalacs+Budapest">📍 굴뚝빵</a>
+      </div>
+    </div>
+
+    <div class="card"><h3>중앙시장 &amp; 엘리자베트 다리</h3>
+      <div class="type">Nagyvásárcsarnok · Erzsébet híd</div>
+      <div class="row"><span class="ic">🕗</span><span><b>중앙시장</b> 금 06:00–18:00 · 2층 먹거리·파프리카·기념품</span></div>
+      <div class="row"><span class="ic">🌉</span><span>다리 건너 야경 마무리</span></div>
+      <div class="btns">
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Great+Market+Hall+Budapest&travelmode=transit">📍 중앙시장</a>
+        <a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Elisabeth+Bridge+Budapest&travelmode=transit">📍 다리</a>
+      </div>
+    </div>
+    <p class="note">💡 팁: 유람선(야경 크루즈)이나 트램 2번(강변 노선)으로 이동하면 야경을 덤으로 즐겨요.</p>
+  </div>
+
+  <!-- Day 3 -->
+  <div class="day" id="d3">
+    <span class="daychip">Day 3 · 8/22(토) · 귀국</span>
+    <div class="card"><h3>체크아웃 &amp; 공항 이동</h3>
+      <div class="type">시내 → 리스트 페렌츠 국제공항(BUD)</div>
+      <div class="row"><span class="ic">🚌</span><span>100E 공항버스 또는 택시 · 시간 여유 있게(체크인 3시간 전 권장)</span></div>
+      <div class="btns"><a class="btn btn-map" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Budapest+Airport+BUD&travelmode=transit">📍 공항</a></div>
+    </div>
+    <div class="card"><h3>✈️ 부다페스트 → 인천</h3>
+      <div class="type">대한항공 KE964 · BUD 20:30 → ICN 13:40(+1)</div>
+      <div class="row"><span class="ic">🛍️</span><span>남은 포린트(HUF) 소진 · 면세·기념품 · 파프리카/토카이 와인</span></div>
+    </div>
+    <p class="note">🎉 8일간의 중부유럽 여행 끝 · 안녕히 다녀오세요!</p>
+  </div>
+</section>
+
+<!-- 주변 -->
+<section id="s-near" class="screen">
+  <span class="daychip" style="background:#1a73e8">🍽️ 동선·숙소 주변 · 구글맵 평점순</span>
+  <div class="ck-group"><h4>🍝 맛집 (헝가리 요리)</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Spirit+of+Corvin+Budapest"><div class="nleft"><b>Spirit of Corvin</b><span>일정에 담긴 곳</span></div><div class="nstar">⭐</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Menza+restaurant+Budapest"><div class="nleft"><b>Menza</b><span>일정에 담긴 곳 · 레트로 감성 헝가리 가정식</span></div><div class="nstar">⭐4.4</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Paraszt+Konyha+Budapest"><div class="nleft"><b>Paraszt Konyha</b><span>일정에 담긴 곳 · 굴라시·전통 요리</span></div><div class="nstar">⭐4.6</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Getto+Gulyas+Budapest"><div class="nleft"><b>Getto Gulyás</b><span>진한 굴라시 인기 맛집</span></div><div class="nstar">⭐4.5</div></a>
+  </div>
+  <div class="ck-group"><h4>☕ 카페 · 디저트</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Gerbeaud+Zserbo+Budapest"><div class="nleft"><b>Gerbeaud (Zserbó)</b><span>일정에 담긴 곳 · 1858년~ 명문 카페</span></div><div class="nstar">⭐4.4</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Molnar+kurtoskalacs+Budapest"><div class="nleft"><b>Molnár's Kürtőskalács</b><span>일정에 담긴 곳 · 굴뚝빵</span></div><div class="nstar">⭐4.4</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=New+York+Cafe+Budapest"><div class="nleft"><b>New York Café</b><span>'세계에서 가장 아름다운 카페'</span></div><div class="nstar">⭐4.5</div></a>
+  </div>
+  <div class="ck-group"><h4>🛒 숙소 근처 마트 (아침거리·장보기)</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Spar+supermarket+Budapest"><div class="nleft"><b>Spar / Interspar</b><span>아침 빵·과일·물 · 대개 ~21시</span></div><div class="nstar">📍</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Aldi+Budapest"><div class="nleft"><b>Aldi / Lidl</b><span>가성비 장보기</span></div><div class="nstar">📍</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Great+Market+Hall+Budapest"><div class="nleft"><b>중앙시장</b><span>파프리카·살라미·현지 식재료</span></div><div class="nstar">📍</div></a>
+  </div>
+  <div class="ck-group"><h4>🚻 동선 근처 화장실</h4>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=toilet+near+Hungarian+Parliament+Budapest"><div class="nleft"><b>국회의사당 주변</b><span>방문자센터 내 화장실</span></div><div class="nstar">🚻</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=toilet+Great+Market+Hall+Budapest"><div class="nleft"><b>중앙시장 내</b><span>유료 약 200 HUF</span></div><div class="nstar">🚻</div></a>
+    <a class="near" target="_blank" href="https://www.google.com/maps/search/?api=1&query=WC+Fishermans+Bastion+Budapest"><div class="nleft"><b>어부의 요새 주변</b><span>왕궁 언덕 공중화장실</span></div><div class="nstar">🚻</div></a>
+  </div>
+  <p class="note">💡 화장실 유료(약 200 HUF). 카드보다 현금 동전이 편해요.</p>
+</section>
+
+<!-- 가이드 -->
+<section id="s-guide" class="screen">
+  <div class="guide-list" id="guideList">
+    <span class="daychip" style="background:var(--gold);color:#3a2c0e">🎧 읽는 오디오 가이드 · 주요 명소</span>
+    <div class="card" onclick="openGuide('castle')"><h3>왕궁 언덕 (어부의 요새 · 마차시 성당)</h3><div class="type">약 6분</div><div class="row"><span class="ic">🏰</span><span>일곱 부족의 탑, 검은 마차시 왕, 대관식 성당</span></div></div>
+    <div class="card" onclick="openGuide('parliament')"><h3>국회의사당</h3><div class="type">약 5분</div><div class="row"><span class="ic">🏛️</span><span>천 년 왕관을 지키는 다뉴브의 궁전</span></div></div>
+    <div class="card" onclick="openGuide('basilica')"><h3>성 이슈트반 대성당</h3><div class="type">약 5분</div><div class="row"><span class="ic">✋</span><span>건국 왕의 '성스러운 오른손'과 헝가리의 시작</span></div></div>
+    <div class="card" onclick="openGuide('shoes')"><h3>다뉴브 강가의 신발</h3><div class="type">약 4분 · 추모</div><div class="row"><span class="ic">🕯️</span><span>강가에 남은 예순 켤레의 이야기</span></div></div>
+  </div>
+
+  <!-- 왕궁 언덕 -->
+  <div class="guide-view" id="g-castle">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">왕궁 언덕 — 어부의 요새 &amp; 마차시 성당</div>
+    <div class="gsub">부다 언덕 위, 천 년 헝가리의 무대</div>
+    <div class="gtip">💡 <b>먼저 알아두면</b> 부다페스트는 원래 <b>'부다'(언덕·왕궁)</b>와 <b>'페스트'(평지·시내)</b>라는 두 도시였어요. 1873년에 합쳐져 하나가 됐죠. 지금 서 있는 이 언덕이 바로 '부다', 강 건너 국회의사당 쪽이 '페스트'입니다.</div>
+    <div class="gsec"><h4>어부의 요새 — 왜 '어부'일까</h4>
+      <p>동화 속 성처럼 하얀 이 회랑은 사실 방어시설이 아니라 <b>20세기 초에 지은 전망대</b>예요. 이름은 중세에 이 구역의 성벽을 <b>어부 길드가 지켰다</b>는 데서 왔습니다. 뾰족한 <b>일곱 개의 탑</b>은 896년 이 땅에 정착한 <b>마자르족 일곱 부족</b>을 상징해요 — 헝가리 건국 신화가 돌에 새겨진 셈이죠.</p></div>
+    <div class="spot"><b>👀 여기서 볼 것 — 강 건너 국회의사당</b>
+      <span>어부의 요새 최고의 선물은 건물이 아니라 <b>전망</b>이에요. 다뉴브 너머로 국회의사당이 정면으로 보이는데, 두 건물의 <b>높이가 96m로 똑같습니다</b>(뒤 국회의사당 가이드에서 그 이유가 나와요). 일몰~야경이 압권.</span></div>
+    <div class="gsec"><h4>마차시 성당 — 검은 왕의 성당</h4>
+      <p>바로 옆 알록달록 지붕의 성당은 헝가리 왕들의 <b>대관식 성당</b>이에요. 별명은 르네상스 시대 최고의 왕 <b>'마차시(마티아스)'</b>에서 왔습니다. 오스만 지배기엔 <b>이슬람 사원(모스크)</b>으로 쓰이며 벽화가 회칠로 덮이기도 했고, 이후 복원되며 지금의 화려한 내부가 됐어요.</p></div>
+    <div class="spot"><b>👀 대관식의 무대</b>
+      <span>1867년, 오스트리아 황제 프란츠 요제프와 <b>황후 시시</b>가 이곳에서 헝가리 국왕·왕비로 즉위했어요(빈에서 만난 그 시시!). 이때 리스트가 작곡한 '대관식 미사'가 울려퍼졌습니다. 빈–부다페스트가 이렇게 한 줄로 이어져요.</span></div>
+    <div class="gtip">🌅 <b>동선 팁</b> 낮에 성당·왕궁을 보고, <b>일몰 시간에 어부의 요새</b>로 돌아오면 하루를 야경으로 마무리할 수 있어요. 상단 전망대는 9시 이전·21시 이후 무료.</div>
+  </div>
+
+  <!-- 국회의사당 -->
+  <div class="guide-view" id="g-parliament">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">국회의사당</div>
+    <div class="gsub">Országház · 1885–1904 · 유럽에서 손꼽히는 의회 건물</div>
+    <div class="gtip">💡 <b>숫자에 담긴 뜻</b> 이 건물의 높이는 <b>96m</b>. 성 이슈트반 대성당과 똑같아요. 마자르족이 이 땅에 온 해 <b>896년</b>을 기려, "세속 권력(국회)과 종교 권력(성당)은 동등하다"는 메시지를 높이로 표현한 겁니다.</div>
+    <div class="gsec"><h4>건국 천 년을 위한 궁전</h4>
+      <p>1896년 헝가리 <b>건국 1000주년</b>을 앞두고, 나라의 자부심을 담아 지은 네오고딕 건물이에요. 691개의 방, 약 40kg의 <b>순금</b>이 내부 장식에 쓰였고, 다뉴브 강물에 비친 야경은 부다페스트의 상징이 됐습니다.</p></div>
+    <div class="spot"><b>👀 투어의 하이라이트 — 성 왕관</b>
+      <span>중앙 돔 아래엔 헝가리 <b>천 년의 왕관(성 이슈트반 왕관)</b>이 보관돼 있어요. 십자가가 <b>비뚤어진</b> 독특한 왕관인데, 파란만장한 역사 속에서 도난·망명·미국 보관까지 겪고 돌아온 나라의 상징입니다. 왕관 앞엔 위병이 지키고 있어요(이 구역은 촬영 금지).</span></div>
+    <div class="spot"><b>👀 황금 계단과 스테인드글라스</b>
+      <span>메인 계단은 온통 금박과 프레스코로 뒤덮여 있어요. 가이드 투어(약 45분)로만 볼 수 있으니, 이 화려함을 놓치지 않으려면 <b>미리 온라인 예약</b>이 필수입니다.</span></div>
+    <div class="gtip">📌 <b>예약 팁</b> 한국인은 비EU 요금(8,000 HUF). 여름엔 1~3주 전 매진되니 날짜 정해지면 바로 예약하세요. 국회 회기 중엔 관람이 제한될 수 있어요.</div>
+  </div>
+
+  <!-- 성 이슈트반 대성당 -->
+  <div class="guide-view" id="g-basilica">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">성 이슈트반 대성당</div>
+    <div class="gsub">Szent István-bazilika · 헝가리 건국 왕에게 바친 성당</div>
+    <div class="gtip">💡 <b>누구의 성당?</b> 이슈트반(이스트반)은 서기 1000년경 헝가리를 <b>기독교 왕국으로 세운 초대 국왕</b>이자 성인이에요. 이 성당은 그의 이름을 딴, 헝가리에서 가장 중요한 성당 중 하나입니다.</div>
+    <div class="gsec"><h4>96m — 국회의사당과 나란히</h4>
+      <p>돔 높이 96m는 국회의사당과 동일해요. 부다페스트에선 <b>이 두 건물보다 높게 짓지 않는다</b>는 원칙이 오래 지켜졌습니다. 종교와 국가가 도시의 스카이라인에서 균형을 이루는 거죠.</p></div>
+    <div class="spot"><b>👀 성스러운 오른손 (Szent Jobb)</b>
+      <span>성당 안 예배당에는 건국 왕 이슈트반의 <b>미라화된 오른손</b>이 유물로 보관돼 있어요. 천 년 된 이 성유물은 헝가리에서 가장 신성하게 여겨지며, 매년 8월 20일 건국기념일에 도시를 행진합니다. 동전을 넣으면 잠깐 조명이 켜져 볼 수 있어요.</span></div>
+    <div class="spot"><b>👀 파노라마 돔 전망대</b>
+      <span>엘리베이터 또는 364계단으로 오르면 도시 360도 전망. 어부의 요새가 '부다 쪽에서 페스트를 보는' 뷰라면, 여기는 '페스트 한복판에서 사방을 보는' 뷰예요. 단, <b>운영 요일이 제한적</b>이라 방문일 확인 필수.</span></div>
+    <div class="gtip">🎵 이 성당은 저녁 <b>오르간·클래식 콘서트</b> 장소로도 유명해요. 관심 있으면 일정에 넣어볼 만합니다.</div>
+  </div>
+
+  <!-- 다뉴브 강가의 신발 (추모) -->
+  <div class="guide-view" id="g-shoes">
+    <div class="gback" onclick="closeGuide()">‹ 가이드 목록</div>
+    <div class="gh">다뉴브 강가의 신발</div>
+    <div class="gsub">Shoes on the Danube Bank · 2005년 설치 · 홀로코스트 추모 조형물</div>
+    <div class="gsolemn">🕯️ 이곳은 관광지라기보다 <b>추모의 장소</b>입니다. 아래 내용을 알고 조용히 둘러보시길 권합니다.</div>
+    <div class="gsec"><h4>강가에 남은 예순 켤레</h4>
+      <p>강변 산책로에 <b>철로 만든 낡은 신발 60켤레</b>가 놓여 있어요. 남성화, 여성화, 그리고 작은 <b>아이 신발</b>까지. 실제 1940년대 유행하던 모양 그대로 주조된 것들입니다.</p></div>
+    <div class="gsec"><h4>무슨 일이 있었나</h4>
+      <p>제2차 세계대전 말기인 1944–45년, 헝가리의 나치 협력 세력(화살십자당)은 유대인들을 이 강가로 끌고 와 총살했습니다. 총살 전 희생자들에게 <b>신발을 벗게 했는데</b>, 당시 가죽 신발은 귀한 물자였기 때문이에요. 총에 맞은 이들은 그대로 다뉴브 강에 떨어졌습니다.</p></div>
+    <div class="gsec"><h4>왜 신발로 기억하는가</h4>
+      <p>사람은 사라졌지만 <b>주인을 잃고 남겨진 신발</b>은, 희생자 한 사람 한 사람이 실재했던 개인이었음을 말없이 증언해요. 조형물은 그 텅 빈 신발을 강가에 그대로 재현해, 지나는 이들이 잠시 걸음을 멈추게 합니다. 신발 안에 놓인 촛불과 꽃은 지금도 사람들이 두고 가는 추모의 흔적이에요.</p></div>
+    <div class="gsolemn">가까이 있는 <b>국회의사당</b>의 화려함과 이 조용한 추모 공간을 함께 지나며, 도시의 빛과 그늘을 나란히 기억해 두면 좋겠습니다.</div>
+  </div>
+</section>
+
+<!-- 체크리스트 -->
+<section id="s-check" class="screen">
+  <span class="daychip" style="background:#1d3d49">✅ 부다페스트 준비 체크리스트</span>
+  <div class="prog" id="ckProg">0 / 0 완료</div>
+  <div class="ck-group"><h4>🗓️ 예약 (미리)</h4>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">국회의사당 가이드 투어 예약 <small>1~3주 전 매진, 비EU 요금</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">성 이슈트반 돔 테라스 운영 요일 확인 <small>금 방문 주의</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">저녁 식당(Paraszt Konyha 등) 예약</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">귀국편(KE964) 좌석·수하물 확인</div></div>
+  </div>
+  <div class="ck-group"><h4>🎒 현지 팁</h4>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">헝가리 포린트(HUF) 환전/인출 <small>유로 아님</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">BKK 교통권 구매 <small>1회권 500 HUF, 승차 후 구매 700</small></div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">어부의 요새 일몰 시간 체크</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">화장실용 동전(약 200 HUF) 소지</div></div>
+    <div class="ck" onclick="tick(this)"><div class="box">✓</div><div class="lbl">남은 HUF 공항에서 소진 계획</div></div>
+  </div>
+  <p class="note">체크는 이 기기에 저장돼요.</p>
+</section>
+
+<nav>
+  <button class="active" onclick="show('plan',this)"><span class="ni">📅</span>일정</button>
+  <button onclick="show('near',this)"><span class="ni">🍽️</span>주변</button>
+  <button onclick="show('guide',this)"><span class="ni">🎧</span>가이드</button>
+  <button onclick="show('check',this)"><span class="ni">✅</span>준비물</button>
+</nav>
+
+<script>
+  function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s-'+id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');window.scrollTo(0,0);}
+  function showDay(n,btn){document.querySelectorAll('.day').forEach(d=>d.classList.remove('on'));
+    document.getElementById('d'+n).classList.add('on');
+    document.querySelectorAll('.daytabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');window.scrollTo(0,0);}
+  function openGuide(key){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s-guide').classList.add('active');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('nav button')[2].classList.add('active');
+    document.getElementById('guideList').style.display='none';
+    document.querySelectorAll('.guide-view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('g-'+key).classList.add('active');window.scrollTo(0,0);}
+  function closeGuide(){document.querySelectorAll('.guide-view').forEach(v=>v.classList.remove('active'));
+    document.getElementById('guideList').style.display='block';window.scrollTo(0,0);}
+  function refreshProg(){const all=document.querySelectorAll('.ck'),done=document.querySelectorAll('.ck.done');
+    document.getElementById('ckProg').textContent=done.length+' / '+all.length+' 완료';}
+  function tick(el){el.classList.toggle('done');
+    try{localStorage.setItem('bud_checks',JSON.stringify([...document.querySelectorAll('.ck')].map(c=>c.classList.contains('done'))));}catch(e){}refreshProg();}
+  (function(){try{const s=JSON.parse(localStorage.getItem('bud_checks')||'[]');
+    document.querySelectorAll('.ck').forEach((c,i)=>{if(s[i])c.classList.add('done');});}catch(e){}refreshProg();})();
+</script>
+</body>
+</html>
